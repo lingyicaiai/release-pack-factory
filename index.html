@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Release Pack Factory</title>
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,sans-serif;max-width:920px;margin:24px auto;padding:0 16px;background:#0b1020;color:#e8eefc}
+    h1{margin:0 0 8px} .card{background:#121a33;border:1px solid #24325f;border-radius:12px;padding:16px;margin:14px 0}
+    textarea,input{width:100%;background:#0c142b;color:#e8eefc;border:1px solid #2b3e77;border-radius:8px;padding:10px;margin:6px 0 12px}
+    button{background:#4f7cff;color:white;border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer}
+    .out{white-space:pre-wrap;background:#0a1327;border:1px dashed #3955a5;border-radius:8px;padding:12px;min-height:72px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  </style>
+</head>
+<body>
+  <h1>Release Pack Factory</h1>
+  <p>把一次版本更新，自动生成为：更新日志、X 文案、Telegram 文案、微信公众号摘要。</p>
+
+  <div class="card">
+    <label>产品名</label><input id="product" placeholder="例如：PromptPilot" />
+    <label>版本号</label><input id="version" placeholder="例如：v0.3.1" />
+    <label>核心更新（每行一条）</label>
+    <textarea id="changes" rows="6" placeholder="新增：批量导入 PRD 模板\n优化：首屏加载速度提升40%\n修复：支付回调偶发失败"></textarea>
+    <label>目标用户收益（一句话）</label><input id="benefit" placeholder="例如：从点子到上线时间从3天缩短到2小时" />
+    <label>演示链接</label><input id="demo" placeholder="https://..." />
+    <button onclick="gen()">生成全渠道发布包</button>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>更新日志</h3><div class="out" id="changelog"></div></div>
+    <div class="card"><h3>X 文案</h3><div class="out" id="xpost"></div></div>
+    <div class="card"><h3>Telegram 文案</h3><div class="out" id="tg"></div></div>
+    <div class="card"><h3>公众号摘要</h3><div class="out" id="wechat"></div></div>
+  </div>
+
+<script>
+function lines(v){return v.split('\n').map(s=>s.trim()).filter(Boolean)}
+function gen(){
+  const p=product.value.trim()||'你的产品';
+  const v=version.value.trim()||'v0.1.0';
+  const c=lines(changes.value);
+  const b=benefit.value.trim()||'让用户更快完成目标';
+  const d=demo.value.trim()||'（补充 Demo 链接）';
+  const bullets=c.map((x,i)=>`${i+1}. ${x}`).join('\n')||'1. （补充更新项）';
+
+  changelog.textContent=`${p} ${v} 发布\n\n本次更新：\n${bullets}\n\n用户价值：${b}\nDemo：${d}`;
+  xpost.textContent=`${p} ${v} 上线。\n\n这次我们做了三件事：\n${c.slice(0,3).map(x=>'• '+x).join('\n')}\n\n结果：${b}\n\nDemo: ${d}\n#buildinpublic #indiehacker`;
+  tg.textContent=`【${p} ${v} 更新】\n\n${bullets}\n\n爆点：${b}\n演示：${d}`;
+  wechat.textContent=`# ${p} ${v} 更新说明\n\n## 这次做了什么\n${c.map(x=>`- ${x}`).join('\n')}\n\n## 为什么重要\n${b}\n\n## 演示入口\n${d}`;
+}
+</script>
+</body>
+</html>
